@@ -1,5 +1,6 @@
 import http from 'k6/http';
 import { sleep, group } from 'k6';
+import { PERFORMANCE_THRESHOLDS } from '../../config/thresholds.js';
 import { LOAD_PROFILE } from '../../config/stages.js';
 import { ENDPOINTS } from '../../config/endpoints.js';
 import { checkProductsList, checkProductDetail, checkProductSearch } from '../../utils/productChecks.js';
@@ -8,6 +9,7 @@ import { htmlReport } from "https://raw.githubusercontent.com/benc-uk/k6-reporte
 
 export const options = {
   stages: LOAD_PROFILE.load,
+  thresholds: PERFORMANCE_THRESHOLDS.load,
 };
 
 export default function () {
