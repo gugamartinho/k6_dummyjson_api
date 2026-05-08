@@ -1,0 +1,32 @@
+import http from 'k6/http';
+import { sleep, group } from 'k6';
+import { LOAD_PROFILE } from '../../config/stages.js';
+import { ENDPOINTS } from '../../config/endpoints.js';
+import { checkProductsList, checkProductDetail, checkProductSearch } from '../../utils/productChecks.js';
+import { getRandomProductId, getRandomSearchQuery } from '../../utils/helpers.js';
+
+export const options = {
+  stages: LOAD_PROFILE.load,
+};
+
+export default function () {
+  group('Products - List', function () {
+    const response = http.get(ENDPOINTS.products.list);
+    checkProductsList(response);
+    sleep(0.5);
+  });
+
+  group('Products - Detail', function () {
+    const productId = getRandomProductId();
+    const response = http.get(ENDPOINTS.products.detail(productId));
+    checkProductDetail(response);
+    sleep(0.5);
+  });
+
+  group('Products - Search', function () {
+    const query = getRandomSearchQuery();
+    const response = http.get(ENDPOINTS.products.search(query));
+    checkProductSearch(response);
+    sleep(0.5);
+  });
+}

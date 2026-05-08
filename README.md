@@ -1,23 +1,41 @@
 # K6 Load Tests
 
-Testes de carga para a API DummyJSON Products.
+Testes de carga profissionais para a API DummyJSON Products.
+
+## Estrutura
+
+```
+tests/
+├── smoke/       # Testes básicos (validação rápida)
+├── load/        # Teste de carga normal
+├── stress/      # Teste de stress (limite do sistema)
+└── spike/       # Teste de spike (picos súbitos)
+
+config/
+├── endpoints.js   # URLs e endpoints
+├── stages.js      # Perfis de carga
+
+utils/
+├── checks.js    # Validações reutilizáveis
+└── helpers.js   # Funções auxiliares
+```
 
 ## Instalação
 
 ```bash
 brew install k6  # macOS
-# ou
 choco install k6  # Windows
 ```
 
-## Testes
+## Executar Testes
 
 ```bash
-k6 run get_products_test.js        # Teste com ramp-up progressivo
-k6 run get_products_extended.js    # Teste estendido (múltiplos endpoints)
+k6 run tests/smoke/products.js      # Smoke test
+k6 run tests/load/products.js       # Teste de carga
+k6 run tests/stress/products.js     # Teste de stress
+k6 run tests/spike/products.js      # Teste de spike
 ```
 
 ## CI/CD
 
-Os testes executam automaticamente no GitHub Actions quando há push/PR para `main`.
-Também executam On Demand na aba Actions.
+Executa automaticamente no GitHub Actions em push/PR para `main` ou `develop`.
