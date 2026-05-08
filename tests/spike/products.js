@@ -3,6 +3,7 @@ import { sleep, group } from 'k6';
 import { LOAD_PROFILE } from '../../config/stages.js';
 import { ENDPOINTS } from '../../config/endpoints.js';
 import { checkProductsList } from '../../utils/productChecks.js';
+import { htmlReport } from "https://raw.githubusercontent.com/benc-uk/k6-reporter/main/dist/bundle.js";
 
 export const options = {
   stages: LOAD_PROFILE.spike,
@@ -14,4 +15,11 @@ export default function () {
     checkProductsList(response);
     sleep(0.1);
   });
+}
+
+
+export function handleSummary(data) {
+  return {
+    "summary.html": htmlReport(data),
+  };
 }

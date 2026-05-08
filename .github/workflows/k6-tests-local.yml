@@ -6,77 +6,67 @@ on:
   pull_request:
     branches: [ main, develop ]
   workflow_dispatch:
-  schedule:
-    - cron: '0 2 * * *'
 
 jobs:
-  smoke-test:
+  smoke-tests:
     runs-on: ubuntu-latest
-    
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - name: Run Smoke Tests
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: tests/smoke/products.js
+      - name: Upload Smoke Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-smoke
+          path: summary.html
     
-    - name: Install k6
-      run: |
-        sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
-        echo "deb https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
-        sudo apt-get update
-        sudo apt-get install k6
-    
-    - name: Run smoke test
-      run: k6 run tests/smoke/products.js
+  load-tests:
+    runs-on: ubuntu-latest
+    needs: smoke-tests # Só roda se o smoke passar
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Load Tests
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: tests/load/products.js
+      - name: Upload Load Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-load
+          path: summary.html
 
-  load-test:
+  stress-tests:
     runs-on: ubuntu-latest
-    needs: smoke-test
-    
+    needs: load-tests # Só roda se o load passar
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-    
-    - name: Install k6
-      run: |
-        sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
-        echo "deb https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
-        sudo apt-get update
-        sudo apt-get install k6
-    
-    - name: Run load test
-      run: k6 run tests/load/products.js
+      - uses: actions/checkout@v4
+      - name: Run Stress Tests
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: tests/stress/products.js
+      - name: Upload Stress Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-stress
+          path: summary.html
 
-  stress-test:
+  spike-tests:
     runs-on: ubuntu-latest
-    needs: load-test
-    
+    needs: load-tests # Só roda se o load passar
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-    
-    - name: Install k6
-      run: |
-        sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
-        echo "deb https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
-        sudo apt-get update
-        sudo apt-get install k6
-    
-    - name: Run stress test
-      run: k6 run tests/stress/products.js
-
-  spike-test:
-    runs-on: ubuntu-latest
-    needs: stress-test
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-    
-    - name: Install k6
-      run: |
-        sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
-        echo "deb https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
-        sudo apt-get update
-        sudo apt-get install k6
-    
-    - name: Run spike test
-      run: k6 run tests/spike/products.js
+      - uses: actions/checkout@v4
+      - name: Run Spike Tests
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: tests/spike/products.js
+      - name: Upload Spike Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-spike
+          path: summary.html

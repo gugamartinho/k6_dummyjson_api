@@ -4,6 +4,7 @@ import { LOAD_PROFILE } from '../../config/stages.js';
 import { ENDPOINTS } from '../../config/endpoints.js';
 import { checkProductsList, checkProductDetail, checkProductSearch } from '../../utils/productChecks.js';
 import { getRandomProductId, getRandomSearchQuery } from '../../utils/helpers.js';
+import { htmlReport } from "https://raw.githubusercontent.com/benc-uk/k6-reporter/main/dist/bundle.js";
 
 export const options = {
   stages: LOAD_PROFILE.smoke,
@@ -29,4 +30,11 @@ export default function () {
     checkProductSearch(response);
     sleep(1);
   });
+}
+
+
+export function handleSummary(data) {
+  return {
+    "summary.html": htmlReport(data),
+  };
 }
