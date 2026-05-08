@@ -19,8 +19,12 @@ export function checkProductDetail(response) {
 }
 
 export function checkProductSearch(response) {
+  const data = response.json();
+  const products = data && data.products ? data.products : [];
+
   return check(response, {
-    'status is 200': (r) => r.status === 200,
-    'has search results': (r) => r.json('products').length > 0,
+    'status é 200': (r) => r.status === 200,
+    'has products': () => Array.isArray(products),
+    'has results': () => products.length > 0,
   });
 }
